@@ -12,7 +12,7 @@ WORKDIR /app
 
 RUN adduser --disabled-password --gecos "" --uid 10001 appuser
 
-COPY --chown=appuser:appuser tracked_list.py algorithms.py decision_tree.py evaluate.py main.py export_runner.py test.py ./
+COPY --chown=appuser:appuser tracked_list.py algorithms.py other_algorithms.py decision_tree.py evaluate.py main.py export_runner.py test.py ./
 COPY --from=frontend-builder --chown=appuser:appuser /app/visualiser/dist ./visualiser/dist
 
 USER appuser

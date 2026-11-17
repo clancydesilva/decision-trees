@@ -2,8 +2,11 @@ from itertools import permutations
 from math import factorial
 from tracked_list import TrackedList
 from algorithms import ALL_ALGORITHMS, ALGORITHM_INFO
+from other_algorithms import OTHER_ALGORITHMS, OTHER_ALGORITHM_INFO
 
 MAX_FULL_TREE_N = 7
+COMBINED_ALGORITHM_INFO = {**ALGORITHM_INFO, **OTHER_ALGORITHM_INFO}
+COMBINED_ALGORITHMS = ALL_ALGORITHMS + OTHER_ALGORITHMS
 
 
 def isSortedOutput(input_perm, output_seq):
@@ -185,11 +188,10 @@ class DecisionTree:
                 f"Input size n={n} is rejected. Full decision trees are hard-capped at n={MAX_FULL_TREE_N}."
             )
         self.algorithm = algorithm
-        self.algorithm_name = ALGORITHM_INFO.get(algorithm, {}).get(
-            'name', algorithm.__name__
-        )
+        algo_meta = {**ALGORITHM_INFO, **OTHER_ALGORITHM_INFO}.get(algorithm, {})
+        self.algorithm_name = algo_meta.get('name', algorithm.__name__)
         self.n = n
-        self.validator_fn = validator_fn or isSortedOutput
+        self.validator_fn = validator_fn or algo_meta.get('validator') or isSortedOutput
         self.root = None
         self._build()
 
@@ -385,5 +387,5 @@ class DecisionTree:
 def buildAllTrees(n, algorithms=None, validator_fn=None):
     # Construct decision trees for all specified algorithms on permutations of size n
     if algorithms is None:
-        algorithms = ALL_ALGORITHMS
+        algorithms = ALL_ALGORITHMS + OTHER_ALGORITHMS
     return {algo: DecisionTree(algo, n, validator_fn=validator_fn) for algo in algorithms}

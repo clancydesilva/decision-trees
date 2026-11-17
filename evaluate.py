@@ -1,11 +1,13 @@
 from time import perf_counter
 from tracked_list import TrackedList
 from algorithms import ALGORITHM_INFO, ALL_ALGORITHMS
+from other_algorithms import OTHER_ALGORITHM_INFO, OTHER_ALGORITHMS
 
 
 def evaluate(sort_fn, data):
-    # Run a sorting algorithm on data and return metrics including bounds and verification
-    info = ALGORITHM_INFO[sort_fn]
+    # Run an algorithm on data and return metrics including bounds and verification
+    combined_info = {**ALGORITHM_INFO, **OTHER_ALGORITHM_INFO}
+    info = combined_info[sort_fn]
     n = len(data)
     tracker = TrackedList(data)
 
@@ -84,7 +86,8 @@ def printEvaluation(result):
 
 def printTrace(sort_fn, data):
     # Print an interleaved step-by-step trace of comparisons and swaps
-    info = ALGORITHM_INFO[sort_fn]
+    combined_info = {**ALGORITHM_INFO, **OTHER_ALGORITHM_INFO}
+    info = combined_info[sort_fn]
     tracker = TrackedList(list(data))
     sort_fn(tracker)
 

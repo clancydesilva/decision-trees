@@ -41,8 +41,28 @@ async function fetchAlgorithmTree(algoId, n, signal) {
   );
 }
 
+// Fetch combined algorithm catalog (algorithms.py + other_algorithms.py) from live API or static JSON
+async function fetchAlgorithmCatalog() {
+  for (const url of ["/api/algorithms", "/data/algorithms.json"]) {
+    try {
+      const response = await fetch(url);
+      const contentType = response.headers.get("content-type") || "";
+      if (response.ok && contentType.includes("application/json")) {
+        const json = await response.json();
+        if (Array.isArray(json?.algorithms) && json.algorithms.length > 0) {
+          return json.algorithms;
+        }
+      }
+    } catch {
+      // Ignore and try next catalog source
+    }
+  }
+  return undefined;
+}
+
 export default function App() {
   const [treeResult, setTreeResult] = useState(null);
+  const [algorithmCatalog, setAlgorithmCatalog] = useState(undefined);
   const [dataSource, setDataSource] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -73,8 +93,11 @@ export default function App() {
     }
   };
 
-  // Run bubbleSort (n=3) on initial mount so the dashboard displays baseline data
+  // Load dynamic algorithm catalog and run bubbleSort (n=3) on initial mount
   useEffect(() => {
+    fetchAlgorithmCatalog().then((catalog) => {
+      if (catalog) setAlgorithmCatalog(catalog);
+    });
     handleRunAlgorithm("bubbleSort", 3);
     return () => {
       if (abortControllerRef.current) {
@@ -99,7 +122,11 @@ export default function App() {
               </span>
             )}
           </div>
-          <AlgorithmForm onRun={handleRunAlgorithm} isLoading={isLoading} />
+          <AlgorithmForm
+            onRun={handleRunAlgorithm}
+            isLoading={isLoading}
+            algorithms={algorithmCatalog}
+          />
         </div>
 
         {/* Real-time tree complexity and leaf verification metrics */}

@@ -19,6 +19,7 @@ from evaluate import (
     runScenarios,
 )
 from decision_tree import DecisionTree, buildAllTrees, isValidMaxHeap
+from other_algorithms import OTHER_ALGORITHMS, OTHER_ALGORITHM_INFO
 
 
 def testSingleEvaluate():
@@ -170,9 +171,10 @@ def testPrintEvaluationAll():
 def testDecisionTrees():
     # Verify decision tree construction and swap-replay verification for n=3 and n=4
     print(">>> testDecisionTrees: verifying all leaves across all algorithms for n=3 and n=4")
+    expected_count = len(ALL_ALGORITHMS) + len(OTHER_ALGORITHMS)
     for n in (3, 4):
         trees = buildAllTrees(n)
-        assert len(trees) == len(ALL_ALGORITHMS)
+        assert len(trees) == expected_count
         for algo_fn, tree in trees.items():
             assert tree.verifyAllLeaves(), f"{tree.algorithm_name} failed leaf verification at n={n}"
             assert tree.leafCount() == factorial(n), (

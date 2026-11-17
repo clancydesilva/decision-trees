@@ -5,10 +5,25 @@ import urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from decision_tree import DecisionTree, MAX_FULL_TREE_N
 from algorithms import ALL_ALGORITHMS, ALGORITHM_INFO
+from other_algorithms import OTHER_ALGORITHMS, OTHER_ALGORITHM_INFO
 
-ALGORITHM_MAP = {algo.__name__: algo for algo in ALL_ALGORITHMS}
 STATIC_DIST_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "visualiser", "dist"))
 STATIC_PUBLIC_DATA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "visualiser", "public", "data"))
+
+
+def getCombinedAlgorithms():
+    # Return all registered algorithms across primary and additional algorithm modules
+    return ALL_ALGORITHMS + OTHER_ALGORITHMS
+
+
+def getCombinedAlgorithmInfo():
+    # Return merged metadata dictionary across primary and additional algorithm modules
+    return {**ALGORITHM_INFO, **OTHER_ALGORITHM_INFO}
+
+
+def getAlgorithmMap():
+    # Build lookup dictionary mapping function name to function object
+    return {algo.__name__: algo for algo in getCombinedAlgorithms()}
 
 
 def generateTreePayload(algo_fn, n):
@@ -35,15 +50,16 @@ def writeJsonAtomic(file_path, payload):
 
 
 def exportAllDatasets(output_dir="visualiser/public/data"):
-    # Pre-generate compact JSON datasets for all 9 algorithms across n=1..7 (63 datasets total)
+    # Pre-generate compact JSON datasets for all registered algorithms across n=1..7
     os.makedirs(output_dir, exist_ok=True)
     algo_catalog = []
     supported_sizes = list(range(1, MAX_FULL_TREE_N + 1))
+    combined_info = getCombinedAlgorithmInfo()
 
-    for algo_fn in ALL_ALGORITHMS:
+    for algo_fn in getCombinedAlgorithms():
         algo_catalog.append({
             "id": algo_fn.__name__,
-            "name": ALGORITHM_INFO[algo_fn]["name"],
+            "name": combined_info.get(algo_fn, {}).get("name", algo_fn.__name__),
         })
         for n in supported_sizes:
             payload = generateTreePayload(algo_fn, n)
@@ -78,9 +94,10 @@ class DecisionTreeRequestHandler(BaseHTTPRequestHandler):
 
         # Route 1: Catalog of available algorithms and supported sizes for the UI dropdown
         if parsed_url.path == "/api/algorithms":
+            combined_info = getCombinedAlgorithmInfo()
             catalog = [
-                {"id": fn.__name__, "name": ALGORITHM_INFO[fn]["name"]}
-                for fn in ALL_ALGORITHMS
+                {"id": fn.__name__, "name": combined_info.get(fn, {}).get("name", fn.__name__)}
+                for fn in getCombinedAlgorithms()
             ]
             self._sendHeaders()
             self.wfile.write(
@@ -120,7 +137,7 @@ class DecisionTreeRequestHandler(BaseHTTPRequestHandler):
                 return
 
             # Look up the algorithm function reference from the mapping dictionary
-            algo_fn = ALGORITHM_MAP.get(algo_id)
+            algo_fn = getAlgorithmMap().get(algo_id)
             if not algo_fn:
                 self._sendHeaders(status=404)
                 self.wfile.write(json.dumps({"error": f"Algorithm '{algo_id}' not found"}).encode("utf-8"))
