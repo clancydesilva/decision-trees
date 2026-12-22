@@ -229,6 +229,35 @@ def _inPlaceMerge(arr: TrackedList, start: int, mid: int, end: int) -> None:
             start2 += 1
 
 
+def _bitonicPairs(n: int):
+    # Yield (lo, hi) wire pairs of the bitonic network in execution order; the smaller value ends on lo
+    k = 2
+    while k // 2 < n:
+        j = k // 2
+        while j > 0:
+            for i in range(n):
+                # First stage of a merge mirrors each block of size k, later stages compare wires j apart
+                partner = i ^ (k - 1) if j == k // 2 else i ^ j
+                # Wires >= n behave as +infinity padding, so comparators touching them never swap and are skipped
+                if i < partner < n:
+                    yield i, partner
+            j //= 2
+        k *= 2
+
+
+def _bitonicComparatorCount(n: int) -> int:
+    # Number of comparators in the network for size n (identical for every input)
+    return sum(1 for _ in _bitonicPairs(n))
+
+
+def bitonicSort(arr: TrackedList) -> TrackedList:
+    # Oblivious sorting network: the same comparators run for every input, only the swaps differ
+    for lo, hi in _bitonicPairs(len(arr)):
+        if arr.compare(hi, lo):  # arr[hi] < arr[lo]: pair is out of order
+            arr.swap(lo, hi)     # place the smaller value on the lower wire
+    return arr
+
+
 # Algorithm metadata: complexity strings and theoretical bound formulas
 # Each entry: bounds are lambda n -> int (exact or tight upper bound)
 
@@ -325,6 +354,16 @@ ALGORITHM_INFO = {
         "swaps_best": lambda n: 0,
         "swaps_worst": lambda n: n * (n - 1) // 2,
     },
+    bitonicSort: {
+        "name": "Bitonic Sort",
+        "time_best": "O(n log²n)",
+        "time_avg": "O(n log²n)",
+        "time_worst": "O(n log²n)",
+        "comparisons_best": lambda n: _bitonicComparatorCount(n),   # oblivious network: fixed comparator count
+        "comparisons_worst": lambda n: _bitonicComparatorCount(n),
+        "swaps_best": lambda n: 0,                                   # already sorted -> no pair is out of order
+        "swaps_worst": lambda n: _bitonicComparatorCount(n),        # at most one swap per comparator
+    },
 }
 
 ALL_ALGORITHMS = [
@@ -337,4 +376,5 @@ ALL_ALGORITHMS = [
     quickSortHoare,
     heapSort,
     mergeSort,
+    bitonicSort,
 ]

@@ -1,10 +1,9 @@
 import * as d3 from "d3";
 
-// Recursively count total leaf nodes under a subtree
-function countSubtreeLeaves(node) {
-  if (!node) return 0;
-  if (!node.children || node.children.length === 0) return 1;
-  return node.children.reduce((acc, child) => acc + countSubtreeLeaves(child), 0);
+// Recursively count all descendant nodes (internal comparisons + leaves) strictly below a node
+function countDescendantNodes(node) {
+  if (!node || !node.children || node.children.length === 0) return 0;
+  return node.children.reduce((acc, child) => acc + 1 + countDescendantNodes(child), 0);
 }
 
 // Normalize node children into strict binary slots (left = Yes, right = No)
@@ -25,10 +24,10 @@ function normalizeBinarySlots(node, collapsedIds, path = "root") {
     return clone;
   }
 
-  // If this internal node is marked collapsed, prune its children and track hidden leaf count
+  // If this internal node is marked collapsed, prune its children and track hidden descendant node count
   if (collapsedIds && collapsedIds.has(path)) {
     clone.isCollapsed = true;
-    clone.collapsedLeafCount = countSubtreeLeaves(node);
+    clone.collapsedNodeCount = countDescendantNodes(node);
     clone.children = null;
     return clone;
   }

@@ -143,8 +143,17 @@ class DecisionTreeRequestHandler(BaseHTTPRequestHandler):
                 self.wfile.write(json.dumps({"error": f"Algorithm '{algo_id}' not found"}).encode("utf-8"))
                 return
 
-            # Run decision tree algorithm and return compact JSON
+            # Run decision tree algorithm, cache compact JSON to disk, and return response
             payload = generateTreePayload(algo_fn, n)
+            filename = f"{algo_fn.__name__}_n{n}.json"
+            for cache_dir in (STATIC_PUBLIC_DATA_DIR, os.path.join(STATIC_DIST_DIR, "data")):
+                try:
+                    if os.path.isdir(os.path.dirname(cache_dir)):
+                        os.makedirs(cache_dir, exist_ok=True)
+                        writeJsonAtomic(os.path.join(cache_dir, filename), payload)
+                except OSError:
+                    pass
+
             self._sendHeaders()
             self.wfile.write(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
             return

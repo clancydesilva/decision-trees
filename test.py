@@ -1,4 +1,6 @@
+from itertools import permutations
 from math import factorial
+from tracked_list import TrackedList
 from algorithms import (
     bubbleSort,
     selectionSort,
@@ -9,7 +11,9 @@ from algorithms import (
     quickSortHoare,
     heapSort,
     mergeSort,
+    bitonicSort,
     ALL_ALGORITHMS,
+    ALGORITHM_INFO,
 )
 from evaluate import (
     evaluate,
@@ -168,6 +172,27 @@ def testPrintEvaluationAll():
     print("  PASSED\n")
 
 
+def testBitonicSort():
+    # Verify the bitonic network sorts every permutation, including sizes that are not powers of two
+    print(">>> testBitonicSort: all permutations for n=1..7")
+    for n in range(1, 8):
+        comparison_counts = set()
+        for perm in permutations(range(1, n + 1)):
+            tracker = TrackedList(list(perm))
+            bitonicSort(tracker)
+            assert tracker.array == sorted(perm), f"bitonicSort failed on {perm}"
+            # Replay recorded swaps on the untouched input to confirm the annotations are faithful
+            replayed = list(perm)
+            for i, j in tracker.swaps:
+                replayed[i], replayed[j] = replayed[j], replayed[i]
+            assert replayed == tracker.array, f"bitonicSort swap replay mismatch on {perm}"
+            comparison_counts.add(tracker.comparisonCount)
+        # Oblivious network: comparison count must not depend on the input
+        expected = ALGORITHM_INFO[bitonicSort]["comparisons_best"](n)
+        assert comparison_counts == {expected}, f"n={n}: got {comparison_counts}, expected {{{expected}}}"
+    print("  PASSED\n")
+
+
 def testDecisionTrees():
     # Verify decision tree construction and swap-replay verification for n=3 and n=4
     print(">>> testDecisionTrees: verifying all leaves across all algorithms for n=3 and n=4")
@@ -205,6 +230,7 @@ if __name__ == "__main__":
     testRunScenariosAll()
     testRunScenariosSubset()
     testPrintEvaluationAll()
+    testBitonicSort()
     testDecisionTrees()
     print("\n" + "=" * 60)
     print("  ALL TESTS PASSED")

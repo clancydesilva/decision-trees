@@ -11,6 +11,7 @@ const DEFAULT_ALGORITHMS = [
   { id: "quickSortHoare", name: "Quick Sort (Hoare)" },
   { id: "heapSort", name: "Heap Sort" },
   { id: "mergeSort", name: "In-Place Merge Sort" },
+  { id: "bitonicSort", name: "Bitonic Sort" },
   { id: "huffmanCoding", name: "Huffman Coding" },
 ];
 

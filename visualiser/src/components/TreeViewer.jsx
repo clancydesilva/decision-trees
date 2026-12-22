@@ -311,7 +311,7 @@ export function TreeViewer({ treeData, maxDepth: propMaxDepth, n, totalNodes }) 
             {nodes.map((node, index) => {
               const isLeaf = (!node.children && !node.data.isCollapsed) || node.data.attributes?.type === "leaf";
               const isCollapsed = Boolean(node.data.isCollapsed);
-              const { name, attributes, nodeId, collapsedLeafCount } = node.data;
+              const { name, attributes, nodeId, collapsedNodeCount } = node.data;
               const cardW = 150;
               const cardH = 70;
               const left = node.x - cardW / 2;
@@ -371,7 +371,7 @@ export function TreeViewer({ treeData, maxDepth: propMaxDepth, n, totalNodes }) 
                         <g className="collapsed-indicator" transform={`translate(${cardW / 2}, ${cardH + 2})`}>
                           <rect x="-44" y="-8" width="88" height="18" rx="9" className="collapsed-indicator-bg" />
                           <text dy="0.32em" textAnchor="middle" className="collapsed-indicator-text">
-                            +{collapsedLeafCount} leaves
+                            +{collapsedNodeCount} nodes
                           </text>
                         </g>
                       )}
@@ -393,7 +393,7 @@ export function TreeViewer({ treeData, maxDepth: propMaxDepth, n, totalNodes }) 
           <h4>{hoveredNode.data.name}</h4>
           {hoveredNode.data.isCollapsed ? (
             <p className="tooltip-note">
-              Subtree folded (<strong>{hoveredNode.data.collapsedLeafCount}</strong> leaves hidden). Click node to expand.
+              Subtree folded (<strong>{hoveredNode.data.collapsedNodeCount}</strong> nodes hidden). Click node to expand.
             </p>
           ) : hoveredNode.data.attributes?.type === "leaf" ? (
             <div className="tooltip-details">
